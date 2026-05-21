@@ -38,6 +38,7 @@ export interface Scene {
   title?: string
   text: string
   choices: Choice[]
+  image?: string
   isEnding?: EndingKind
   endingTitle?: string
 }

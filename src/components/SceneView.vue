@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useQuestStore } from '@/stores/quest'
 import { useChoiceGuard } from '@/composables/useChoiceGuard'
 import type { Choice } from '@/types/story'
@@ -9,6 +9,16 @@ const store = useQuestStore()
 const guard = useChoiceGuard(store)
 
 const scene = computed(() => store.currentScene)
+const imageLoaded = ref(false)
+const imageBroken = ref(false)
+
+watch(
+  () => scene.value?.id,
+  () => {
+    imageLoaded.value = false
+    imageBroken.value = false
+  }
+)
 
 function take(choice: Choice) {
   if (!guard.canTake(choice)) return
@@ -36,7 +46,34 @@ function take(choice: Choice) {
       :ui="{ root: 'overflow-hidden' }"
       class="shadow-lg"
     >
-      <template #header>
+      <template v-if="scene.image && !imageBroken" #header>
+        <div class="relative -m-4 sm:-m-6 mb-0 sm:mb-0 overflow-hidden rounded-t-md bg-elevated">
+          <div
+            v-if="!imageLoaded"
+            class="absolute inset-0 flex items-center justify-center bg-elevated/60"
+          >
+            <UIcon name="i-lucide-loader-2" class="animate-spin text-2xl text-muted" />
+          </div>
+          <img
+            :src="scene.image"
+            :alt="scene.title ?? scene.id"
+            class="w-full aspect-[16/9] object-cover scene-image"
+            :class="{ 'opacity-0': !imageLoaded }"
+            loading="lazy"
+            @load="imageLoaded = true"
+            @error="imageBroken = true"
+          />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 sm:p-4">
+            <div class="flex items-center gap-2 text-white">
+              <UIcon name="i-lucide-map-pin" class="text-primary-300" />
+              <span class="text-sm font-medium">{{ scene.title ?? 'Scene' }}</span>
+              <span class="ml-auto text-xs opacity-60">#{{ scene.id }}</span>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template v-else #header>
         <div class="flex items-center gap-2 text-sm text-muted">
           <UIcon name="i-lucide-map-pin" />
           <span>{{ scene.title ?? 'Scene' }}</span>
@@ -83,3 +120,10 @@ function take(choice: Choice) {
     </UCard>
   </template>
 </template>
+
+<style scoped>
+.scene-image {
+  transition: opacity 0.4s ease;
+  filter: saturate(0.85) contrast(1.05);
+}
+</style>
