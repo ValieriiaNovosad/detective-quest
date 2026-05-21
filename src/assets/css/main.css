@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+:root {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.scene-text {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 1.05rem;
+}
